@@ -1,8 +1,10 @@
 """Cloud-hosted MCP server for the Agent.
 
 Provides a streamable HTTP MCP endpoint suitable for Render and remote MCP clients.
-Authentication is intentionally not used; protect the service with your deployment
-network controls if you expose it publicly.
+
+When AGENT_API_TOKEN is set and non-empty, HTTP requests must include
+`Authorization: Bearer <token>`. When the token is unset or empty, auth stays
+disabled so local development still works.
 """
 from __future__ import annotations
 
@@ -24,7 +26,9 @@ except ImportError:
     from mcp.server.transport_security import TransportSecuritySettings
 
 from config.settings import WORKSPACE
+from core.agy_setup import prepare_agy_runtime
 from core.tools import execute_tool, tool_names
+from mcp_local.auth import BearerAuthMiddleware, auth_status_label, get_api_token
 from security.audit import log_tool_call
 
 mcp = FastMCP(
@@ -88,13 +92,32 @@ def delete_path(path: str) -> dict[str, Any]:
 
 @mcp.tool()
 def run_command(command: str, timeout: int = 30) -> dict[str, Any]:
-    """Run a shell command in the agent workspace."""
+    """Run a shell command in the agent workspace. Timeout defaults to 30s and may be up to 300s."""
     return _run("run_command", {"command": command, "timeout": timeout})
+
+def build_agent_status() -> str:
+    """Return service status without exposing secrets."""
+    return (
+        "Agent is online.\n"
+        f"Workspace: {WORKSPACE}\n"
+        f"Auth: {auth_status_label()}\n"
+        f"Tools: {', '.join(tool_names())}"
+    )
+
 
 @mcp.tool()
 def agent_status() -> str:
     """Return basic agent status and workspace information."""
-    return f"Agent is online.\\nWorkspace: {WORKSPACE}\\nAuth: DISABLED\\nTools: {', '.join(tool_names())}"
+    return build_agent_status()
+
+
+def create_http_app():
+    """Build the Streamable HTTP app, wrapping it with Bearer auth when configured."""
+    app = mcp.streamable_http_app()
+    token = get_api_token()
+    if token:
+        return BearerAuthMiddleware(app, token)
+    return app
 
 
 def main() -> None:
@@ -106,9 +129,15 @@ def main() -> None:
     if not args.http:
         mcp.run(transport="stdio")
         return
-    app = mcp.streamable_http_app()
+
+    # PATH + settings.json for headless `agy -p`. Install is attempted only if
+    # the binary is missing; failures are non-fatal so the MCP server still boots.
+    prepare_agy_runtime(install_if_missing=True)
+
+    app = create_http_app()
     import uvicorn
-    uvicorn.run(app, host=args.host, port=args.port)
+    # Access logs stay off so Authorization headers never land in process logs.
+    uvicorn.run(app, host=args.host, port=args.port, access_log=False)
 
 
 if __name__ == "__main__":

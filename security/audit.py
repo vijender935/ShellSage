@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from config.settings import AUDIT_LOG_PATH, WORKSPACE
+from security.redact import redact_data, redact_text
 
 
 def log_tool_call(
@@ -27,9 +28,9 @@ def log_tool_call(
         "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "source": source,
         "tool": tool,
-        "args": _safe_args(args),
+        "args": redact_data(_safe_args(args)),
         "success": result.get("success"),
-        "error": result.get("error"),
+        "error": redact_text(result.get("error")) if isinstance(result.get("error"), str) else result.get("error"),
         "duration_ms": duration_ms,
     }
 
