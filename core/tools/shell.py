@@ -4,6 +4,7 @@ Controlled shell command execution inside the workspace.
 
 from __future__ import annotations
 
+import os
 import subprocess
 from typing import Any
 
@@ -13,6 +14,7 @@ from config.settings import (
     MAX_COMMAND_OUTPUT,
     WORKSPACE,
 )
+from core.agy_setup import prepend_agy_path
 from core.safety import is_risky_command
 
 
@@ -35,8 +37,13 @@ def run_command(command: str, timeout: int | None = None) -> dict[str, Any]:
     if not command:
         return _err("Command is empty.")
 
-    t = timeout if timeout is not None else COMMAND_TIMEOUT_DEFAULT
-    t = max(1, min(int(t), COMMAND_TIMEOUT_MAX))
+    try:
+        requested = COMMAND_TIMEOUT_DEFAULT if timeout is None else int(timeout)
+    except (TypeError, ValueError):
+        return _err("Timeout must be an integer number of seconds.")
+
+    t = max(1, min(requested, COMMAND_TIMEOUT_MAX))
+    prepend_agy_path()
 
     try:
         result = subprocess.run(
@@ -46,7 +53,7 @@ def run_command(command: str, timeout: int | None = None) -> dict[str, Any]:
             capture_output=True,
             text=True,
             timeout=t,
-            env=None,
+            env=os.environ.copy(),
         )
 
         stdout = (result.stdout or "")[-MAX_COMMAND_OUTPUT:]

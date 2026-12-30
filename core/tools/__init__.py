@@ -156,7 +156,7 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
                     },
                     "timeout": {
                         "type": "integer",
-                        "description": "Timeout in seconds (default 30, max 90)",
+                        "description": "Timeout in seconds (default 30, max 300)",
                     },
                 },
                 "required": ["command"],
