@@ -1,4 +1,3 @@
-"""Environment-driven settings for the cloud Agent."""
 from __future__ import annotations
 import os
 from pathlib import Path

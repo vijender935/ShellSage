@@ -1,7 +1,3 @@
-"""
-Local multi-step agent loop (Grok + tools).
-"""
-
 from __future__ import annotations
 
 import json
@@ -21,7 +17,6 @@ from agent.providers.grok import (
     extract_tool_calls,
 )
 
-
 def _print_banner() -> None:
     print("=" * 50)
     print("       Grok Local Agent")
@@ -30,7 +25,6 @@ def _print_banner() -> None:
     print("Type your request in natural language.")
     print("Commands  : exit | quit | clear")
     print()
-
 
 def _pretty_result(result: dict[str, Any]) -> None:
     if result.get("success"):
@@ -54,7 +48,6 @@ def _pretty_result(result: dict[str, Any]) -> None:
             print(f"      ✅ {result.get('message', result)}")
     else:
         print(f"      ❌ {result.get('error', result)}")
-
 
 def run_agent() -> None:
     _print_banner()
@@ -157,7 +150,6 @@ def run_agent() -> None:
                 })
         else:
             print(f"\n⚠️  Stopped after {MAX_STEPS} steps to prevent infinite loops.\n")
-
 
 if __name__ == "__main__":
     try:

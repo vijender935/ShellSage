@@ -1,7 +1,3 @@
-"""
-Tool registry – single place that maps names to callables + schemas.
-"""
-
 from __future__ import annotations
 
 from typing import Any, Callable
@@ -166,7 +162,6 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
 ]
 
 def execute_tool(name: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Execute a registered tool with validated keyword arguments."""
     if name not in TOOL_MAP:
         return {"success": False, "error": f"Unknown tool: {name}"}
 
@@ -180,5 +175,4 @@ def execute_tool(name: str, args: dict[str, Any] | None = None) -> dict[str, Any
         return {"success": False, "error": str(exc)}
 
 def tool_names() -> list[str]:
-    """Return the names of all registered tools."""
     return list(TOOL_MAP.keys())

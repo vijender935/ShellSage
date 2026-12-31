@@ -1,4 +1,13 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+RUNTIME_ONLY=0
+for arg in "$@"; do
+  case "$arg" in
+    --runtime-only) RUNTIME_ONLY=1 ;;
+    -h|--help)
+      cat <<'EOF'
 # Idempotent Google Antigravity CLI (agy) setup for Render and local use.
 #
 # Official Linux install (verified from https://antigravity.google/download/):
@@ -18,11 +27,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 RUNTIME_ONLY=0
-for arg in "$@"; do
-  case "$arg" in
-    --runtime-only) RUNTIME_ONLY=1 ;;
-    -h|--help)
-      sed -n '2,20p' "$0"
+EOF
       exit 0
       ;;
     *)
@@ -59,8 +64,6 @@ install_agy() {
     return 1
   fi
 
-  # Official installer; --dir keeps the binary inside the project so Render
-  # build artifacts can include it.
   if curl -fsSL "$INSTALL_URL" | bash -s -- --dir "$INSTALL_DIR"; then
     if [[ -x "$INSTALL_DIR/agy" ]]; then
       echo "agy installed at $INSTALL_DIR/agy"
@@ -82,5 +85,4 @@ if [[ "$RUNTIME_ONLY" -eq 0 ]]; then
   fi
 fi
 
-# Always refresh settings.json. HOME on Render is ephemeral across restarts.
 PYTHONPATH="$ROOT${PYTHONPATH:+:$PYTHONPATH}" "$PYTHON_BIN" "$ROOT/scripts/write_agy_settings.py"
