@@ -80,7 +80,7 @@ ShellSage/
 | `AGY_SETUP_REQUIRED` | unset | `scripts/setup_agy.sh` fails a missing install only when this is `1`. Server startup also treats `true`, `yes`, and `on` as required. |
 | `MAX_FILE_SIZE_BYTES` | `2097152` | Maximum file size for read/create/write tools. |
 | `MAX_COMMAND_OUTPUT` | `12000` | Maximum characters kept from each of stdout and stderr. |
-| `COMMAND_TIMEOUT_DEFAULT` | `30` | Default `run_command` timeout in seconds. |
+| `COMMAND_TIMEOUT_DEFAULT` | `30` | Used by `core.tools.shell.run_command` when the caller omits `timeout`. The HTTP MCP tool always passes a timeout and defaults that argument to `30`. |
 | `COMMAND_TIMEOUT_MAX` | `300` | Maximum `run_command` timeout in seconds. |
 | `AUDIT_LOG_PATH` | `.agent_audit.jsonl` | Audit log path. Relative paths are written inside the workspace. An empty value disables audit logging. |
 | `MAX_STEPS` | `12` | Step cap for the local Grok loop. |
