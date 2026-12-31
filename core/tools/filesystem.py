@@ -1,7 +1,3 @@
-"""
-Safe file-system tools restricted to the agent workspace.
-"""
-
 from __future__ import annotations
 
 import shutil
@@ -11,17 +7,13 @@ from typing import Any
 from config.settings import MAX_FILE_SIZE_BYTES, WORKSPACE
 from core.workspace import PathEscapeError, rel_to_workspace, safe_path
 
-
 def _ok(**kwargs: Any) -> dict[str, Any]:
     return {"success": True, **kwargs}
-
 
 def _err(msg: str) -> dict[str, Any]:
     return {"success": False, "error": msg}
 
-
 def list_files(path: str = ".") -> dict[str, Any]:
-    """List files and folders inside a directory (non-recursive)."""
     try:
         folder = safe_path(path)
         if not folder.exists():
@@ -40,9 +32,7 @@ def list_files(path: str = ".") -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def create_folder(name: str) -> dict[str, Any]:
-    """Create a folder (and parents if needed)."""
     try:
         if not name or not str(name).strip():
             return _err("Folder name cannot be empty.")
@@ -54,9 +44,7 @@ def create_folder(name: str) -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def create_file(path: str, content: str = "") -> dict[str, Any]:
-    """Create a new text file (overwrites if it already exists)."""
     try:
         if not path or not str(path).strip():
             return _err("File path cannot be empty.")
@@ -73,9 +61,7 @@ def create_file(path: str, content: str = "") -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def read_file(path: str) -> dict[str, Any]:
-    """Read a text file (size limited)."""
     try:
         file_path = safe_path(path)
         if not file_path.exists():
@@ -96,9 +82,7 @@ def read_file(path: str) -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def write_file(path: str, content: str) -> dict[str, Any]:
-    """Overwrite an existing text file. Use create_file for new files."""
     try:
         file_path = safe_path(path)
         if not file_path.exists():
@@ -116,9 +100,7 @@ def write_file(path: str, content: str) -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def copy_file(source: str, destination: str) -> dict[str, Any]:
-    """Copy a file to a new location inside the workspace."""
     try:
         src = safe_path(source)
         dst = safe_path(destination)
@@ -135,9 +117,7 @@ def copy_file(source: str, destination: str) -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def move_file(source: str, destination: str) -> dict[str, Any]:
-    """Move or rename a file/folder inside the workspace."""
     try:
         src = safe_path(source)
         dst = safe_path(destination)
@@ -155,9 +135,7 @@ def move_file(source: str, destination: str) -> dict[str, Any]:
     except Exception as e:
         return _err(str(e))
 
-
 def delete_path(path: str) -> dict[str, Any]:
-    """Delete a file or folder (recursive for directories)."""
     try:
         target = safe_path(path)
         if not target.exists():

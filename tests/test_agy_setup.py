@@ -4,7 +4,6 @@ from pathlib import Path
 
 from core.agy_setup import ensure_antigravity_settings, prepare_agy_runtime, settings_path
 
-
 def test_settings_json_sets_gemini_provider_and_preserves_keys(tmp_path):
     home = tmp_path / "home"
     path = settings_path(home)
@@ -17,7 +16,6 @@ def test_settings_json_sets_gemini_provider_and_preserves_keys(tmp_path):
     assert data["modelProvider"] == "gemini"
     assert data["theme"] == "dark"
     assert "GEMINI_API_KEY" not in written.read_text(encoding="utf-8")
-
 
 def test_prepare_agy_runtime_does_not_require_api_key(tmp_path, monkeypatch):
     home = tmp_path / "home"

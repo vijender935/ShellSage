@@ -4,7 +4,6 @@ from pathlib import Path
 from security.audit import log_tool_call
 from security.redact import redact_text
 
-
 def test_redact_text_strips_configured_secrets(monkeypatch):
     monkeypatch.setenv("AGENT_API_TOKEN", "token-value-123")
     monkeypatch.setenv("GEMINI_API_KEY", "gemini-key-xyz")
@@ -13,7 +12,6 @@ def test_redact_text_strips_configured_secrets(monkeypatch):
     assert "token-value-123" not in redacted
     assert "gemini-key-xyz" not in redacted
     assert "[REDACTED]" in redacted
-
 
 def test_audit_log_never_writes_secrets(ws, tmp_path, monkeypatch):
     token = "audit-token-secret"

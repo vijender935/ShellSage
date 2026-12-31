@@ -1,7 +1,3 @@
-"""
-Grok (xAI) provider – OpenAI-compatible Chat Completions + tools.
-"""
-
 from __future__ import annotations
 
 import json
@@ -11,7 +7,6 @@ import requests
 
 from config.settings import GROK_CHAT_URL, GROK_MODEL, WORKSPACE, XAI_API_KEY
 from core.tools import TOOL_SCHEMAS
-
 
 SYSTEM_INSTRUCTION = f"""
 You are a capable, careful AI agent that helps the user manage files and run
@@ -30,9 +25,7 @@ Core rules:
 Current workspace: {WORKSPACE}
 """.strip()
 
-
 def ask_grok(messages: list[dict[str, Any]]) -> dict[str, Any]:
-    """Send conversation to Grok; return raw chat.completions-style JSON."""
     if not XAI_API_KEY:
         return {
             "error": {
@@ -74,13 +67,11 @@ def ask_grok(messages: list[dict[str, Any]]) -> dict[str, Any]:
 
     return resp.json()
 
-
 def extract_message(response: dict[str, Any]) -> dict[str, Any] | None:
     try:
         return response["choices"][0]["message"]
     except (KeyError, IndexError, TypeError):
         return None
-
 
 def extract_tool_calls(message: dict[str, Any]) -> list[dict[str, Any]]:
     raw = message.get("tool_calls") or []
@@ -98,7 +89,6 @@ def extract_tool_calls(message: dict[str, Any]) -> list[dict[str, Any]]:
             "arguments": args,
         })
     return result
-
 
 def extract_text(message: dict[str, Any]) -> str:
     content = message.get("content")

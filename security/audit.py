@@ -1,7 +1,3 @@
-"""
-Simple JSONL audit log for every tool call.
-"""
-
 from __future__ import annotations
 
 import json
@@ -11,7 +7,6 @@ from typing import Any
 
 from config.settings import AUDIT_LOG_PATH, WORKSPACE
 from security.redact import redact_data, redact_text
-
 
 def log_tool_call(
     tool: str,
@@ -43,12 +38,9 @@ def log_tool_call(
         with path.open("a", encoding="utf-8") as f:
             f.write(json.dumps(entry, ensure_ascii=False) + "\n")
     except Exception:
-        # Never crash the agent because of logging
         pass
 
-
 def _safe_args(args: dict[str, Any]) -> dict[str, Any]:
-    """Truncate large content fields so the log stays small."""
     out = {}
     for k, v in args.items():
         if k in ("content",) and isinstance(v, str) and len(v) > 200:

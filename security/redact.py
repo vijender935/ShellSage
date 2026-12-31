@@ -1,4 +1,3 @@
-"""Redact configured secrets from strings before they are logged."""
 from __future__ import annotations
 
 import os
@@ -11,9 +10,7 @@ SECRET_ENV_VARS = (
 
 _REDACTED = "[REDACTED]"
 
-
 def secret_values() -> list[str]:
-    """Return non-empty secret values currently present in the environment."""
     values: list[str] = []
     seen: set[str] = set()
     for name in SECRET_ENV_VARS:
@@ -21,13 +18,10 @@ def secret_values() -> list[str]:
         if value and value not in seen:
             seen.add(value)
             values.append(value)
-    # Longest first so overlapping secrets redact completely.
     values.sort(key=len, reverse=True)
     return values
 
-
 def redact_text(value: str) -> str:
-    """Replace any configured secret values found in *value*."""
     if not value:
         return value
     redacted = value
@@ -36,9 +30,7 @@ def redact_text(value: str) -> str:
             redacted = redacted.replace(secret, _REDACTED)
     return redacted
 
-
 def redact_data(value: Any) -> Any:
-    """Recursively redact secrets from strings nested in dicts/lists/tuples."""
     if isinstance(value, str):
         return redact_text(value)
     if isinstance(value, dict):

@@ -1,4 +1,3 @@
-"""Test bootstrap: isolate workspace and secrets before settings import."""
 from __future__ import annotations
 
 import os
@@ -17,10 +16,8 @@ os.environ.pop("AGENT_EXTRA_ROOTS", None)
 os.environ.pop("AGENT_API_TOKEN", None)
 os.environ.pop("GEMINI_API_KEY", None)
 
-
 @pytest.fixture
 def ws(tmp_path, monkeypatch):
-    """Isolated workspace root wired into core.workspace and shell."""
     import core.tools.shell as shell
     import core.workspace as workspace
 
